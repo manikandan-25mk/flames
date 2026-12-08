@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLAMES • Connection Game</title>
+<style>
+:root{--bg:#09080f;--card:#15121e;--muted:#a9a3b7;--pink:#ff4c86;--purple:#9a5cff;--line:#30263b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 10%,#35152b 0,transparent 35%),radial-gradient(circle at 90% 85%,#24173f 0,transparent 35%),var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+.app{width:min(100%,480px);border:1px solid #39283e;background:linear-gradient(160deg,rgba(28,20,36,.97),rgba(12,10,18,.98));border-radius:28px;padding:26px;box-shadow:0 22px 80px #0008}
+.brand{text-align:center;margin-bottom:24px}
+.logo{font-size:48px;filter:drop-shadow(0 0 14px #ff4c8677)}
+h1{margin:4px 0 0;font-size:32px;letter-spacing:5px;background:linear-gradient(90deg,#ff8eae,#ff3d79,#b98aff);background-clip:text;color:transparent}
+.subtitle{color:var(--muted);font-size:14px;margin-top:7px}
+.fields{display:grid;gap:14px}
+label{font-size:12px;color:#c7b9d1;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;display:block}
+input{width:100%;padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:#0c0a12;color:#fff;font-size:16px;outline:none;transition:.2s}
+input:focus{border-color:#bb5bff;box-shadow:0 0 0 3px #a64fff20}
+button{width:100%;border:0;padding:15px;border-radius:14px;font-weight:750;font-size:16px;cursor:pointer;color:white;background:linear-gradient(100deg,#ff477e,#9a51ff);box-shadow:0 8px 25px #bb39a533;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:active{transform:scale(.98)}
+.result{display:none;margin-top:20px;text-align:center;padding:22px 14px;border:1px solid #42304e;border-radius:20px;background:linear-gradient(180deg,#21152c,#120e1b)}
+.result.show{display:block;animation:pop .45s ease}
+.result .emoji{font-size:48px;animation:float 2s ease-in-out infinite}
+.result h2{margin:7px 0;font-size:25px;color:#ff8eb4}
+.result p{color:#c9bdd2;margin:8px 0 0;line-height:1.5}
+.result .names{font-size:13px;color:#a79bb0;margin-top:13px}
+.hint{text-align:center;color:#80788e;font-size:12px;margin:18px 0 0}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:380px){.app{padding:20px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="brand">
+    <div class="logo">🔥</div>
+    <h1>FLAMES</h1>
+    <div class="subtitle">Discover your connection ✨</div>
+  </header>
+  <section class="fields">
+    <div><label for="name1">Your name</label><input id="name1" maxlength="40" placeholder="Enter first name" autocomplete="off"></div>
+    <div><label for="name2">Their name</label><input id="name2" maxlength="40" placeholder="Enter second name" autocomplete="off"></div>
+    <button id="go">Reveal the result ✨</button>
+  </section>
+  <section class="result" id="result" aria-live="polite">
+    <div class="emoji" id="emoji">💖</div>
+    <h2 id="title">Love</h2>
+    <p id="desc"></p>
+    <div class="names" id="names"></div>
+  </section>
+  <p class="hint">Just for fun — not a real prediction 💫</p>
+</main>
+<script>
+const outcomes = [
+  {letter:"F",name:"Friends",emoji:"🤝",desc:"A friendly connection, laughter, and good vibes!"},
+  {letter:"L",name:"Love",emoji:"💖",desc:"A sweet romantic vibe — let the butterflies fly!"},
+  {letter:"A",name:"Affection",emoji:"🥰",desc:"Warmth, care, and a soft spot for each other."},
+  {letter:"M",name:"Marriage",emoji:"💍",desc:"A playful marriage match in the FLAMES game!"},
+  {letter:"E",name:"Enemy",emoji:"⚡",desc:"A little dramatic energy — keep it playful!"},
+  {letter:"S",name:"Siblings",emoji:"👫",desc:"A wholesome, sibling-like bond."}
+];
+function flames(a,b){
+  const x=[...a.toLowerCase().replace(/[^a-z]/g,"")];
+  const y=[...b.toLowerCase().replace(/[^a-z]/g,"")];
+  if(!x.length||!y.length)return null;
+  for(const c of x.slice()){
+    const j=y.indexOf(c);
+    if(j!==-1){x.splice(x.indexOf(c),1);y.splice(j,1)}
+  }
+  let count=x.length+y.length;
+  if(count===0) count=1;
+  let list=outcomes.map(o=>o.letter), idx=0;
+  while(list.length>1){
+    idx=(idx+count-1)%list.length;
+    list.splice(idx,1);
+  }
+  return outcomes.find(o=>o.letter===list[0]);
+}
+const n1=document.getElementById("name1"),n2=document.getElementById("name2"),res=document.getElementById("result");
+document.getElementById("go").addEventListener("click",()=>{
+  const a=n1.value.trim(),b=n2.value.trim();
+  if(!a||!b){alert("Please enter both names 😊");return;}
+  if(a.toLowerCase()===b.toLowerCase()){alert("Enter two different names 😄");return;}
+  const o=flames(a,b);
+  document.getElementById("emoji").textContent=o.emoji;
+  document.getElementById("title").textContent=o.name;
+  document.getElementById("desc").textContent=o.desc;
+  document.getElementById("names").textContent=a+"  ×  "+b;
+  res.classList.remove("show");void res.offsetWidth;res.classList.add("show");
+});
+[n1,n2].forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("go").click()}));
+</script>
+</body>
+</html>
